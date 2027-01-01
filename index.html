@@ -35,6 +35,16 @@ button.ghost{background:#fff;color:#43543f;border:1px solid #c9b578}
 .lucky{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}@media(max-width:560px){.lucky{grid-template-columns:1fr}}
 .lk{background:#fff;border:1px solid #e4d9bd;border-radius:12px;padding:10px 14px}
 .lk b{color:#9a7b3f;font-size:12px;display:block}.sw{display:inline-block;width:14px;height:14px;border-radius:50%;border:1px solid #999;vertical-align:-2px;margin-right:6px}
+.cats{margin-top:16px;background:#fff;border:1px solid #e4d9bd;border-radius:14px;padding:14px 16px}
+.cats h3{font-family:'Shippori Mincho B1',serif;color:#3c4c3a;margin:0 0 10px;font-size:18px}
+.cat{display:grid;grid-template-columns:118px 108px 1fr;gap:10px;align-items:start;padding:9px 0;border-top:1px solid #f0e7cf;line-height:1.7}
+.cat:first-of-type{border-top:0}
+.cat b{color:#43543f}
+.cat .stars{color:#b08d4f;letter-spacing:2px;white-space:nowrap}
+.cat .bar{height:6px;background:#eee5cc;border-radius:999px;margin-top:5px;overflow:hidden}
+.cat .bar i{display:block;height:100%;background:linear-gradient(90deg,#8fae94,#b08d4f);border-radius:999px}
+.cat p{margin:0;color:#4c5b4e;font-size:14.5px}
+@media(max-width:560px){.cat{grid-template-columns:104px 1fr}.cat p{grid-column:1/-1}}
 .sign{text-align:right;font-family:"Shippori Mincho B1",serif;color:#5c6f5e;margin-top:14px}
 .row{display:flex;justify-content:space-between;gap:10px;padding:12px 4px;border-bottom:1px solid #e7dfc8;cursor:pointer;line-height:1.6}
 .row:hover{background:#f7f3e4}.row .r{font-family:"Shippori Mincho B1",serif;color:#9a7b3f;min-width:64px}
@@ -104,6 +114,63 @@ return `2027年のあなたへ。\n${pick(OPEN,s,"o")}${theme}${pick(MID,s,"m")}
 function nextStep(d){const m=d.comment.match(/次の一手は、(.+?)。?$/);return m?m[1]:"小さな変化を1つ受け入れること"}
 function combo(d){return `${d.zodiac}×${d.blood}×${ETO[d.eto]}`}
 function esc(s){return s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+
+// deterministic category fortunes (entertainment; rank/comment unchanged)
+const CATS=[
+ ["総合運",{
+  5:["流れに乗りやすい年です。始めたことが形になって返ってきやすいので、受け取る準備をしておいてくださいね。","全体に追い風です。迷ったら、軽くなる方を選んで大丈夫ですよ。","節目が味方してくれる年です。大事な一歩は先延ばしにしないのがおすすめです。"],
+  4:["穏やかに上向きの年です。小さな手応えを積み重ねるほど、道が見えてきます。","良い流れが来ています。焦らず、自分のペースを守ると伸びますよ。","整えるほど運が開く年です。身の回りを1か所だけ整えてみてください。"],
+  3:["波はありますが、立て直しの力が育つ年です。休む日を先に決めると後半で伸びます。","土台を作る年です。目立たない積み重ねが、後で効いてきますよ。","急がなくて大丈夫な流れです。終わらせるものと続けるものを分けてみてください。"],
+  2:["回復を優先したい年です。無理をしない選択が、来年への一番の近道になります。","静かに力を蓄える年です。小さく始めて、小さく休む、それで十分ですよ。","見直しの年です。手放した分だけ、新しい余白が入ってきます。"]}],
+ ["健康運",{
+  5:["体が軽く感じやすい年です。朝の光と深呼吸で、良いリズムを保ってくださいね。","回復力が味方してくれます。温かいものと早めの眠りで、さらに整いますよ。","動き出すほど調子が上がる年です。無理のない運動を味方につけてください。"],
+  4:["おおむね安定しています。体を温めることと、休む時間を守ることが鍵です。","小さなケアが効く年です。肩や首をゆるめる時間を、1日1回作ってみてください。","眠りの質が運を上げます。寝る前の画面時間を少しだけ減らしてみてね。"],
+  3:["疲れを溜めない工夫が大事な年です。予定に空白を入れるのがおすすめです。","体からの小さなサインに気づきやすい年です。早めに休むと立て直しが早いですよ。","冷えと寝不足に注意したい時期です。温かい飲み物を相棒にしてくださいね。"],
+  2:["まずは回復を優先してください。休むことはサボりではなく、立派な整え方です。","無理を重ねない年です。しんどい日は、予定を1つ減らして大丈夫ですよ。","体をいたわるほど後半で伸びます。温める・眠る・ゆるめるを大切にね。"]}],
+ ["金運",{
+  5:["巡りが良い年です。感謝と一緒に受け取ると、さらに巡っていきますよ。","実りが見えやすい時期です。欲しかったものは、計画して迎えてくださいね。","お金の流れが整いやすい年です。増やすより、活かす使い方が合っています。"],
+  4:["安定した巡りです。固定費を1つ見直すと、気持ちにも余白ができますよ。","小さな実りが積み重なる年です。記録をつけると手応えが見えてきます。","使うと返ってくる使い方があります。学びや道具への投資が活きやすいですよ。"],
+  3:["守りの工夫が効く年です。衝動買いを一晩置くだけで、流れが整います。","出入りを見える化すると安心できます。週1回、財布の中を整えてみてね。","大きな勝負より、土台固めが合う年です。小さな積み立て感覚が味方です。"],
+  2:["整える年です。使わないものを手放すと、お金の通り道がすっきりします。","無理な出費を避けたい時期です。必要なものリストを作ると迷いが減りますよ。","守るほど後半で巡ります。まずは小さな余白を作ることから始めてね。"]}],
+ ["仕事運",{
+  5:["成果が見えやすい年です。任されたことは、形にして返すと評価につながります。","新しい役割が開きやすい時期です。手を挙げる勇気が道を作りますよ。","集中力が味方してくれます。大事な仕事は午前中に置くのがおすすめです。"],
+  4:["着実に伸びる年です。段取りを先に決めると、周りからの信頼が増えます。","協力が鍵になる時期です。早めの相談が、良い結果を連れてきますよ。","学びがそのまま力になる年です。気になったことは小さく試してみてください。"],
+  3:["土台固めの年です。基本を丁寧にやるほど、後で効いてきます。","抱え込みすぎに注意したい時期です。分ける・頼るも立派な仕事術ですよ。","見直しが味方になる年です。やり方を1つ変えると、流れが軽くなります。"],
+  2:["ペース配分が大事な年です。全部を一度にやろうとしなくて大丈夫ですよ。","休みながら進む形が合っています。小さな完了を積み重ねてくださいね。","準備の年です。力を蓄えた分、来年の伸びが大きくなります。"]}],
+ ["恋愛・人間関係運",{
+  5:["縁があたたかく巡る年です。素直な一言が、距離をぐっと縮めてくれます。","分かち合う場面が増えそうです。喜びは言葉にして渡すと倍になりますよ。","良い出会いや再会に恵まれやすい時期です。笑顔の挨拶が入口になります。"],
+  4:["信頼が育つ年です。約束を守る小さな積み重ねが、関係を深めてくれます。","聞く姿勢が鍵になります。相手の話を最後まで聞くと、心が開きますよ。","穏やかな縁が広がります。久しぶりの人への一言もおすすめです。"],
+  3:["距離感の調整が大事な年です。無理に合わせすぎない方が、長く続きます。","すれ違いは言葉不足から来やすい時期です。短くても伝えることが大事ですよ。","自分の時間を守るほど、関係も整います。境界線は優しさの形です。"],
+  2:["まずは自分をいたわる年です。心が満ちると、縁も自然と整っていきます。","合わない場面では、静かに距離を置いて大丈夫です。あなたの心が優先ですよ。","小さな感謝を伝えると、関係の空気が変わります。無理のない範囲でね。"]}]
+];
+function catScores(d){
+ const pct=(d.rank-1)/575, seed=d.zodiac+d.blood+d.eto;
+ const overall=Math.max(2,Math.min(5,Math.round(5-pct*2.4)));
+ const scores=[overall];
+ for(let i=1;i<CATS.length;i++){
+  const h=hash(seed+"cat"+i);
+  const base=4.6-pct*1.8+((h%100)/100-0.5)*1.6+(((Z.indexOf(d.zodiac)+i)%3)-1)*0.15;
+  scores.push(Math.max(2,Math.min(5,Math.round(base))));
+ }
+ // one shining category even in lower ranks (never lowers the overall picture)
+ const shine=1+(hash(seed+"shine")%(CATS.length-1));
+ scores[shine]=Math.max(scores[shine],hash(seed+"shine2")%3===0?5:4);
+ if(d.rank<=30)for(let i=1;i<scores.length;i++)scores[i]=Math.max(scores[i],4);
+ return scores;
+}
+function categories(d){
+ const scores=catScores(d), seed=d.zodiac+d.blood+d.eto;
+ return CATS.map(([name,lines],i)=>{
+  const sc=scores[i];
+  return {name,score:sc,text:pick(lines[sc],seed,"catline"+i)};
+ });
+}
+function stars(n){return "★".repeat(n)+"☆".repeat(5-n)}
+function catsHTML(d){
+ const rows=categories(d).map(c=>`<div class="cat"><b>${c.name}</b><div><span class="stars" aria-label="5つ星中${c.score}">${stars(c.score)}</span><div class="bar"><i style="width:${c.score*20}%"></i></div></div><p>${esc(c.text)}</p></div>`).join("");
+ return `<section class="cats" aria-label="項目別の運勢"><h3>項目別の運勢</h3>${rows}</section>`;
+}
+
 function letterHTML(d,detail){
  const lk=lucky(d).map(([k,v,c])=>`<div class="lk"><b>${k}</b>${c?`<span class="sw" style="background:${c}"></span>`:""}${esc(v)}</div>`).join("");
  let det="";
@@ -113,6 +180,7 @@ function letterHTML(d,detail){
  <div class="letter">${esc(body(d))}</div>
  <p class="note">${esc(d.comment)}</p>
  <div class="next"><b>次の一手</b><br>${esc(nextStep(d))}</div>
+  ${catsHTML(d)}
  <div class="lucky">${lk}</div>${det}
  <div class="sign">☽ 西荻モモカ</div>
  <div class="center"><button class="act" onclick="shareText(${d.rank})">シェア文をコピー</button>
@@ -121,21 +189,21 @@ function letterHTML(d,detail){
 }
 function byRank(r){return DATA.find(d=>d.rank===r)}
 window.shareText=async r=>{const d=byRank(r);const lk=lucky(d);
- const t=`2027年運勢ランキング、私は${combo(d)}で${d.rank}位でした🔮\n次の一手は、${nextStep(d)}。\nラッキーカラーは${lk[0][1]}、ラッキーストーンは${lk[1][1]}。\nあなたの組み合わせは何位？\nhttps://momo24ogi.github.io/ranking-576/\n#占い #タロット #2027年運勢`;
+ const t=`2027年運勢ランキング、私は${combo(d)}で${d.rank}位でした🔮\n次の一手は、${nextStep(d)}。\n${categories(d).map(c=>c.name+stars(c.score)).join(" ")}。\nラッキーカラーは${lk[0][1]}、ラッキーストーンは${lk[1][1]}。\nあなたの組み合わせは何位？\nhttps://momo24ogi.github.io/ranking-576/\n#占い #タロット #2027年運勢`;
  try{await navigator.clipboard.writeText(t);$("msg"+r).textContent="シェア文をコピーしました🔮"}catch(e){$("msg"+r).textContent=t}};
-window.shareImage=async r=>{const d=byRank(r);const cv=document.createElement("canvas");cv.width=1080;cv.height=1350;const x=cv.getContext("2d");
- x.fillStyle="#edf2ea";x.fillRect(0,0,1080,1350);x.fillStyle="#fffef9";x.strokeStyle="#d9c9a3";
- x.beginPath();x.roundRect(60,60,960,1230,36);x.fill();x.stroke();
+window.shareImage=async r=>{const d=byRank(r);const cv=document.createElement("canvas");cv.width=1080;cv.height=1680;const x=cv.getContext("2d");
+ x.fillStyle="#edf2ea";x.fillRect(0,0,1080,1680);x.fillStyle="#fffef9";x.strokeStyle="#d9c9a3";
+ x.beginPath();x.roundRect(60,60,960,1560,36);x.fill();x.stroke();
  x.textAlign="center";x.fillStyle="#9a7b3f";x.font="48px serif";x.fillText("☽",540,150);
  x.fillStyle="#3c4c3a";x.font="600 44px serif";x.fillText("2027年のあなたへ",540,220);
  x.fillStyle="#9a7b3f";x.font="700 110px serif";x.fillText(d.rank+"位",540,360);
  x.fillStyle="#3c4c3a";x.font="600 46px serif";x.fillText(combo(d),540,440);
  x.textAlign="left";x.font="34px sans-serif";x.fillStyle="#3d4a3f";
  let y=530;const txt=body(d).replace("2027年のあなたへ。\n","");
- for(const para of [txt,"次の一手は、"+nextStep(d)+"。",lucky(d).map(([k,v])=>k+"："+v).join("　")]){
+ for(const para of [txt,"次の一手は、"+nextStep(d)+"。",categories(d).map(c=>c.name+" "+stars(c.score)).join("　"),lucky(d).map(([k,v])=>k+"："+v).join("　")]){
    let line="";for(const ch of para){if(x.measureText(line+ch).width>860){x.fillText(line,110,y);y+=52;line=ch}else line+=ch}
    if(line){x.fillText(line,110,y);y+=72}}
- x.textAlign="right";x.font="36px serif";x.fillStyle="#5c6f5e";x.fillText("☽ 西荻モモカ",970,1230);
+ x.textAlign="right";x.font="36px serif";x.fillStyle="#5c6f5e";x.fillText("☽ 西荻モモカ",970,1560);
  cv.toBlob(async blob=>{const f=new File([blob],"ranking-576.png",{type:"image/png"});
   if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:"2027年運勢ランキング576"})}catch(e){}}
   else{const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="ranking-576.png";a.click();$("msg"+r).textContent="画像を保存しました🔮"}},"image/png")};
