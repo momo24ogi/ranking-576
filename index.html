@@ -24,8 +24,12 @@ label{font-size:13px;font-weight:700;color:#5c7a5e;display:block;margin:14px 0 6
 select,input[type=search]{width:100%;padding:12px;border:1px solid #c9b578;border-radius:12px;background:#fff;font-size:16px;color:#3d4a3f}
 .grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}@media(max-width:560px){.grid{grid-template-columns:1fr}}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
-.chip{border:1px solid #c9b578;background:#fff;border-radius:999px;padding:8px 14px;cursor:pointer;font-size:14px;color:#3d4a3f}
-.chip.on{background:#5f8263;color:#fff;border-color:#5f8263}
+.chip{border:1px solid #c9b578;background:#fff;border-radius:999px;padding:9px 15px;cursor:pointer;font-size:15px;color:#3d4a3f;min-height:42px;font-family:inherit}
+.chip:hover{border-color:#5f8263}
+.chip:focus-visible{outline:3px solid #b7a6d9;outline-offset:2px}
+.chip.on{background:#5f8263;color:#fff;border-color:#5f8263;font-weight:700;box-shadow:0 3px 10px rgba(95,130,99,.35)}
+.chip.on::before{content:"✓ "}
+.pick{margin-top:4px}.pick label{margin-top:16px}
 button.act{background:#5f8263;color:#fff;border:0;border-radius:999px;padding:12px 22px;font-size:15px;font-weight:700;cursor:pointer;margin:6px 4px}
 button.ghost{background:#fff;color:#43543f;border:1px solid #c9b578}
 .rank{font-family:"Shippori Mincho B1",serif;font-size:44px;color:#9a7b3f;text-align:center;margin:4px}
@@ -58,10 +62,10 @@ dialog::backdrop{background:rgba(60,76,58,.45)}
 <p class="sub">星座 × 血液型 × 干支、全576パターン。<br>あなたの組み合わせを選んでみてくださいね。</p>
 
 <section class="card" aria-label="検索">
-<div class="grid">
-<div><label for="z">星座</label><select id="z"><option value="">えらぶ</option></select></div>
-<div><label for="b">血液型</label><select id="b"><option value="">えらぶ</option></select></div>
-<div><label for="e">干支</label><select id="e"><option value="">えらぶ</option></select></div>
+<div class="pick">
+<label id="zLabel">星座</label><div class="chips" id="zChips" role="group" aria-labelledby="zLabel"></div>
+<label id="bLabel">血液型</label><div class="chips" id="bChips" role="group" aria-labelledby="bLabel"></div>
+<label id="eLabel">干支</label><div class="chips" id="eChips" role="group" aria-labelledby="eLabel"></div>
 </div>
 <label for="q">フリーワード検索（例：牡羊座 B とり）</label>
 <input type="search" id="q" placeholder="星座・血液型・干支・言葉で検索">
@@ -90,9 +94,14 @@ const ETO={子年:"ねずみ年",丑年:"うし年",寅年:"とら年",卯年:"�
 const Z=["牡羊座","牡牛座","双子座","蟹座","獅子座","乙女座","天秤座","蠍座","射手座","山羊座","水瓶座","魚座"];
 const B=["A型","B型","O型","AB型"], E=Object.keys(ETO);
 const $=id=>document.getElementById(id);
-for(const v of Z)$("z").insertAdjacentHTML("beforeend",`<option>${v}</option>`);
-for(const v of B)$("b").insertAdjacentHTML("beforeend",`<option>${v}</option>`);
-for(const v of E)$("e").insertAdjacentHTML("beforeend",`<option value="${v}">${ETO[v]}</option>`);
+const sel={z:"",b:"",e:""};
+function chipGroup(id,key,values,labelOf){
+ for(const v of values){const c=document.createElement("button");c.type="button";c.className="chip";c.textContent=labelOf?labelOf(v):v;c.dataset.value=v;c.setAttribute("aria-pressed","false");
+  c.onclick=()=>{sel[key]=sel[key]===v?"":v;
+   document.querySelectorAll("#"+id+" .chip").forEach(x=>{const on=x.dataset.value===sel[key];x.classList.toggle("on",on);x.setAttribute("aria-pressed",on?"true":"false")});
+   render()};
+  $(id).appendChild(c)}}
+chipGroup("zChips","z",Z);chipGroup("bChips","b",B);chipGroup("eChips","e",E,v=>ETO[v]);
 let band="all";const BANDS=[["all","すべて"],["top30","上位30位"],["bottom30","下位30位"],["1-50","1〜50位"],["51-150","51〜150位"],["151-300","151〜300位"],["301-450","301〜450位"],["451-576","451〜576位"]];
 for(const [v,t] of BANDS){const b=document.createElement("button");b.className="chip"+(v==="all"?" on":"");b.textContent=t;b.onclick=()=>{band=v;document.querySelectorAll("#bands .chip").forEach(c=>c.classList.remove("on"));b.classList.add("on");render()};$("bands").appendChild(b)}
 // deterministic lucky + body
@@ -210,7 +219,7 @@ window.shareImage=async r=>{const d=byRank(r);const cv=document.createElement("c
 let shown=50,filtered=DATA;
 function inBand(d){if(band==="all")return true;if(band==="top30")return d.rank<=30;if(band==="bottom30")return d.rank>=547;
  const[a,b]=band.split("-").map(Number);return d.rank>=a&&d.rank<=b}
-function render(){const z=$("z").value,b=$("b").value,e=$("e").value,q=$("q").value.trim();
+function render(){const z=sel.z,b=sel.b,e=sel.e,q=$("q").value.trim();
  const terms=q?q.split(/[\s　]+/):[];
  filtered=DATA.filter(d=>{if(z&&d.zodiac!==z)return false;if(b&&d.blood!==b)return false;if(e&&d.eto!==e)return false;if(!inBand(d))return false;
   const hay=`${d.rank}位 ${combo(d)} ${d.eto} ${d.comment}`;
@@ -224,8 +233,9 @@ function drawList(){$("count").textContent=`${filtered.length}件`;
  $("more").style.display=shown<filtered.length?"":"none"}
 window.openDetail=r=>{$("dlgBody").innerHTML=letterHTML(byRank(r),true);$("dlg").showModal()};
 $("more").onclick=()=>{shown=Math.min(shown+50,filtered.length);drawList()};
-$("clear").onclick=()=>{$("z").value=$("b").value=$("e").value=$("q").value="";band="all";
+$("clear").onclick=()=>{sel.z=sel.b=sel.e="";$("q").value="";band="all";
+ document.querySelectorAll("#zChips .chip,#bChips .chip,#eChips .chip").forEach(c=>{c.classList.remove("on");c.setAttribute("aria-pressed","false")});
  document.querySelectorAll("#bands .chip").forEach((c,i)=>c.classList.toggle("on",i===0));render()};
-for(const id of["z","b","e","q"])$(id).addEventListener("input",render);
+$("q").addEventListener("input",render);
 render();
 </script></body></html>
